@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>El Tetris de Ale</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <div id="login-wrapper">
+        <div class="hero">
+            <div class="main-box">
+                <div class="form-box">
+                    <h2 class="title">Iniciar Sesión</h2>
+                    <form id="login-form" class="input-group">
+                        <input id="user-input" type="text" class="input-field" placeholder="Usuario" required>
+                        <input id="pass-input" type="password" class="input-field" placeholder="Contraseña" required>
+                        <div id="error-message" class="error-message"></div>
+                        <button type="submit" class="submit-btn">Ingresar</button>
+                    </form>
+                </div>
+                <span class="sp sp-t"></span>
+                <span class="sp sp-r"></span>
+                <span class="sp sp-b"></span>
+                <span class="sp sp-l"></span>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-wrapper" style="display: none;">
+        <h1>El Tetris de Ale</h1>
+        <div id="bg-player"></div>
+        <div class="wrapper">
+            <img id="avatar" src="https://i.imgur.com/tLmn1aN.png" alt="Caricatura señalando">
+            <div class="play-area">
+                <div id="game-board"></div>
+                <div id="particles"></div>
+                <div class="info-panel">
+                    <h2 style="margin:0;">Próxima</h2>
+                    <div class="next-board" id="next-board"></div>
+                    <div id="score">Puntaje: 0</div>
+                    <div id="level">Nivel: 1</div>
+                    <div id="high-score" style="color: #ffd700;">Récord: 0</div>
+                    <button id="start-button">Comenzar</button>
+                    <div class="music-controls">
+                        <button id="mute-button">Silenciar Música</button>
+                        <button id="mute-effects-button">Silenciar Efectos</button>
+                        <button id="change-music">Cambiar música</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="script.js"></script>
+</body>
+</html>
