@@ -204,7 +204,7 @@ h2.title{
   #avatar{display:none}
 
   .play-area{
-    --cell-size:clamp(12px,min(calc((100vw - 134px) / 10),calc((100svh - 154px) / 20)),25px);
+    --cell-size:clamp(12px,min(calc((100vw - 134px) / 10),calc((100svh - 120px) / 20)),25px);
     grid-template-columns:auto minmax(96px,110px);
     grid-template-rows:auto auto auto;
     gap:8px;
@@ -220,9 +220,8 @@ h2.title{
   .touch-controls{
     display:grid;
     grid-column:1 / -1;
-    grid-template-columns:repeat(3,44px);
-    grid-template-areas:". rotate ." "left down right";
-    justify-self:center;
+    grid-template-columns:repeat(3,44px) minmax(8px,1fr) 44px;
+    grid-template-areas:"left down right . rotate";
     gap:4px;
     touch-action:manipulation;
     user-select:none;
@@ -259,7 +258,7 @@ h2.title{
 }
 
 @media (orientation:landscape) and (any-pointer:coarse){
-  .play-area{grid-template-columns:auto 96px 140px}
+  .play-area{grid-template-columns:auto 96px 200px}
   #game-board{grid-row:1 / 3}
   .touch-controls{grid-column:3;grid-row:1}
   .music-controls{grid-column:2 / -1;grid-row:2;flex-direction:row}
