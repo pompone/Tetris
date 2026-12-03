@@ -204,7 +204,7 @@ h2.title{
   #avatar{display:none}
 
   .play-area{
-    --cell-size:clamp(12px,min(calc((100vw - 134px) / 10),calc((100svh - 120px) / 20)),25px);
+    --cell-size:clamp(12px,min(calc((100vw - 134px) / 10),calc((100svh - 154px) / 20)),25px);
     grid-template-columns:auto minmax(96px,110px);
     grid-template-rows:auto auto auto;
     gap:8px;
@@ -220,19 +220,47 @@ h2.title{
   .touch-controls{
     display:grid;
     grid-column:1 / -1;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:8px;
+    grid-template-columns:repeat(3,44px);
+    grid-template-areas:". rotate ." "left down right";
+    justify-self:center;
+    gap:4px;
     touch-action:manipulation;
     user-select:none;
   }
-  #game-wrapper .touch-controls button{font-size:1.5rem;margin:0}
+  .touch-controls [data-key="ArrowUp"]{grid-area:rotate}
+  .touch-controls [data-key="ArrowLeft"]{grid-area:left}
+  .touch-controls [data-key="ArrowDown"]{grid-area:down}
+  .touch-controls [data-key="ArrowRight"]{grid-area:right}
+
+  #game-wrapper .touch-controls button{
+    margin:0;
+    padding:0;
+    border:1px solid #566a75;
+    border-radius:8px;
+    background:linear-gradient(#344852,#212d34);
+    color:#d9f5fa;
+    font-size:1.4rem;
+    line-height:1;
+    box-shadow:inset 0 1px #ffffff20,0 2px #101619;
+  }
+  #game-wrapper .touch-controls button:hover{transform:none}
+  #game-wrapper .touch-controls button:active{
+    background:#57aab4;
+    color:#101619;
+    box-shadow:inset 0 2px 4px #0005;
+    transform:translateY(1px);
+  }
+  #game-wrapper .touch-controls button:focus-visible{
+    outline:2px solid #a2e6ef;
+    outline-offset:1px;
+  }
   .music-controls{grid-column:1 / -1;margin:0;gap:6px}
   #game-wrapper .music-controls button{font-size:.85rem;margin:0}
 }
 
 @media (orientation:landscape) and (any-pointer:coarse){
-  .play-area{grid-template-columns:auto 96px 104px}
+  .play-area{grid-template-columns:auto 96px 140px}
   #game-board{grid-row:1 / 3}
-  .touch-controls{grid-column:3;grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .touch-controls{grid-column:3;grid-row:1}
   .music-controls{grid-column:2 / -1;grid-row:2;flex-direction:row}
 }
