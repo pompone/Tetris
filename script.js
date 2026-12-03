@@ -98,7 +98,17 @@
             function checkRows() { let linesCleared = 0; for (let row = 0; row < HEIGHT; row++) { const isFull = [...Array(WIDTH).keys()].every(col => cells[row * WIDTH + col].classList.contains('taken')); if (isFull) { linesCleared++; createParticles(row); for (let y = row; y > 0; y--) { for (let x = 0; x < WIDTH; x++) { cells[y * WIDTH + x].className = cells[(y - 1) * WIDTH + x].className; } } cells.slice(0, WIDTH).forEach(cell => cell.className = ''); } } if (linesCleared > 0) { playBomb(); score += linesCleared * linesCleared * 10; scoreEl.textContent = `Puntaje: ${score}`; lineasTotales += linesCleared; if (Math.floor(lineasTotales / LINEAS_POR_NIVEL) >= nivel) { nivel++; velocidadActual = Math.max(100, 700 - (nivel - 1) * 50); levelEl.textContent = `Nivel: ${nivel}`; resetTimer(); } } }
             function displayNext() { createBoard(nextEl, nextCells, NEXT_SIZE, NEXT_SIZE); if (nextTet) { const p = previewTets.find(p => p.className === nextTet.className); if (p) p.offsets.forEach(i => nextCells[i].classList.add('tetromino', nextTet.className)); } }
             function spawnPiece() { currentTet = nextTet || theTets[Math.floor(Math.random() * theTets.length)]; nextTet = theTets[Math.floor(Math.random() * theTets.length)]; currentPos = 3; currentRot = 0; displayNext(); if (isCollision(currentPos, currentTet.shape[currentRot])) { gameOver(); return; } draw(); }
-            function control(e) { if (!timerId) return; switch (e.key) { case 'ArrowLeft': moveHoriz(-1); break; case 'ArrowRight': moveHoriz(1); break; case 'ArrowDown': moveDown(); break; case 'ArrowUp': rotate(); break; } }
+            const gameControls = {
+                ArrowLeft: () => moveHoriz(-1),
+                ArrowRight: () => moveHoriz(1),
+                ArrowDown: moveDown,
+                ArrowUp: rotate
+            };
+            function control(event) {
+                if (!timerId || !Object.hasOwn(gameControls, event.key)) return;
+                event.preventDefault();
+                gameControls[event.key]();
+            }
             function gameOver() { clearInterval(timerId); timerId = null; if (playerReady) bgPlayer.pauseVideo(); if (score > highScore) { highScore = score; localStorage.setItem('tetrisHighScore', highScore); highScoreEl.textContent = `Récord: ${highScore}`; alert(`¡Nuevo Récord! Puntaje final: ${score}`); } else { alert(`¡Game Over! Puntaje final: ${score}`); } startBtn.textContent = 'Comenzar'; startBtn.classList.remove('activo'); gameStarted = false; }
             function resetTimer() { clearInterval(timerId); timerId = setInterval(moveDown, velocidadActual); }
             function startGame() { initAudio(); if (gameStarted) return; createBoard(boardEl, cells, WIDTH, HEIGHT); score = 0; scoreEl.textContent = `Puntaje: ${score}`; nivel = 1; lineasTotales = 0; velocidadActual = 700; levelEl.textContent = `Nivel: ${nivel}`; gameStarted = true; nextTet = null; spawnPiece(); resetTimer(); startBtn.textContent = 'Pausar'; startBtn.classList.remove('activo'); if (playerReady && !isMuted) { bgPlayer.playVideo(); } }
@@ -108,6 +118,11 @@
             changeMusicBtn.addEventListener('click', () => { if (!playerReady) return; changeMusicBtn.classList.add('activo'); setTimeout(() => changeMusicBtn.classList.remove('activo'), 1000); musicIndex = (musicIndex + 1) % musicList.length; bgPlayer.loadVideoById({ 'videoId': musicList[musicIndex] }); });
             muteBtn.addEventListener('click', () => { if (!playerReady) return; isMuted = !isMuted; if (isMuted) { bgPlayer.mute(); muteBtn.textContent = 'Activar Música'; muteBtn.classList.add('muted'); } else { bgPlayer.unMute(); muteBtn.textContent = 'Silenciar Música'; muteBtn.classList.remove('muted'); if (timerId) bgPlayer.playVideo(); } });
             muteEffectsBtn.addEventListener('click', () => { effectsMuted = !effectsMuted; muteEffectsBtn.textContent = effectsMuted ? 'Activar Efectos' : 'Silenciar Efectos'; muteEffectsBtn.classList.toggle('muted', effectsMuted); });
+            document.querySelectorAll('.touch-controls button').forEach(button => {
+                button.addEventListener('click', () => {
+                    if (timerId) gameControls[button.dataset.key]();
+                });
+            });
             document.addEventListener('keydown', control);
             createBoard(boardEl, cells, WIDTH, HEIGHT); createBoard(nextEl, nextCells, NEXT_SIZE, NEXT_SIZE);
         });

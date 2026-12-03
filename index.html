@@ -14,7 +14,7 @@
                 <div class="form-box">
                     <h2 class="title">Iniciar Sesión</h2>
                     <form id="login-form" class="input-group">
-                        <input id="user-input" type="text" class="input-field" placeholder="Usuario" required>
+                        <input id="user-input" type="text" autocapitalize="none" spellcheck="false" class="input-field" placeholder="Usuario" required>
                         <input id="pass-input" type="password" class="input-field" placeholder="Contraseña" required>
                         <div id="error-message" class="error-message"></div>
                         <button type="submit" class="submit-btn">Ingresar</button>
@@ -43,11 +43,17 @@
                     <div id="level">Nivel: 1</div>
                     <div id="high-score" style="color: #ffd700;">Récord: 0</div>
                     <button id="start-button">Comenzar</button>
-                    <div class="music-controls">
-                        <button id="mute-button">Silenciar Música</button>
-                        <button id="mute-effects-button">Silenciar Efectos</button>
-                        <button id="change-music">Cambiar música</button>
-                    </div>
+                </div>
+                <div class="touch-controls" role="group" aria-label="Controles del juego">
+                    <button type="button" data-key="ArrowLeft" aria-label="Mover a la izquierda">←</button>
+                    <button type="button" data-key="ArrowDown" aria-label="Bajar">↓</button>
+                    <button type="button" data-key="ArrowRight" aria-label="Mover a la derecha">→</button>
+                    <button type="button" data-key="ArrowUp" aria-label="Girar">↻</button>
+                </div>
+                <div class="music-controls">
+                    <button id="mute-button">Silenciar Música</button>
+                    <button id="mute-effects-button">Silenciar Efectos</button>
+                    <button id="change-music">Cambiar música</button>
                 </div>
             </div>
         </div>
