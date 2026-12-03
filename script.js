@@ -109,17 +109,54 @@
                 event.preventDefault();
                 gameControls[event.key]();
             }
-            function gameOver() { clearInterval(timerId); timerId = null; if (playerReady) bgPlayer.pauseVideo(); if (score > highScore) { highScore = score; localStorage.setItem('tetrisHighScore', highScore); highScoreEl.textContent = `Récord: ${highScore}`; alert(`¡Nuevo Récord! Puntaje final: ${score}`); } else { alert(`¡Game Over! Puntaje final: ${score}`); } startBtn.textContent = 'Comenzar'; startBtn.classList.remove('activo'); gameStarted = false; }
+            function gameOver() { stopDownRepeat(); clearInterval(timerId); timerId = null; if (playerReady) bgPlayer.pauseVideo(); if (score > highScore) { highScore = score; localStorage.setItem('tetrisHighScore', highScore); highScoreEl.textContent = `Récord: ${highScore}`; alert(`¡Nuevo Récord! Puntaje final: ${score}`); } else { alert(`¡Game Over! Puntaje final: ${score}`); } startBtn.textContent = 'Comenzar'; startBtn.classList.remove('activo'); gameStarted = false; }
             function resetTimer() { clearInterval(timerId); timerId = setInterval(moveDown, velocidadActual); }
             function startGame() { initAudio(); if (gameStarted) return; createBoard(boardEl, cells, WIDTH, HEIGHT); score = 0; scoreEl.textContent = `Puntaje: ${score}`; nivel = 1; lineasTotales = 0; velocidadActual = 700; levelEl.textContent = `Nivel: ${nivel}`; gameStarted = true; nextTet = null; spawnPiece(); resetTimer(); startBtn.textContent = 'Pausar'; startBtn.classList.remove('activo'); if (playerReady && !isMuted) { bgPlayer.playVideo(); } }
-            function pauseGame() { clearInterval(timerId); timerId = null; startBtn.textContent = 'Reanudar'; startBtn.classList.add('activo'); if (playerReady) bgPlayer.pauseVideo(); }
+            function pauseGame() { stopDownRepeat(); clearInterval(timerId); timerId = null; startBtn.textContent = 'Reanudar'; startBtn.classList.add('activo'); if (playerReady) bgPlayer.pauseVideo(); }
             function resumeGame() { resetTimer(); startBtn.textContent = 'Pausar'; startBtn.classList.remove('activo'); if (playerReady && !isMuted) { bgPlayer.playVideo(); } }
             startBtn.addEventListener('click', () => { if (!gameStarted) { startGame(); } else if (timerId) { pauseGame(); } else { resumeGame(); } });
             changeMusicBtn.addEventListener('click', () => { if (!playerReady) return; changeMusicBtn.classList.add('activo'); setTimeout(() => changeMusicBtn.classList.remove('activo'), 1000); musicIndex = (musicIndex + 1) % musicList.length; bgPlayer.loadVideoById({ 'videoId': musicList[musicIndex] }); });
             muteBtn.addEventListener('click', () => { if (!playerReady) return; isMuted = !isMuted; if (isMuted) { bgPlayer.mute(); muteBtn.textContent = 'Activar Música'; muteBtn.classList.add('muted'); } else { bgPlayer.unMute(); muteBtn.textContent = 'Silenciar Música'; muteBtn.classList.remove('muted'); if (timerId) bgPlayer.playVideo(); } });
             muteEffectsBtn.addEventListener('click', () => { effectsMuted = !effectsMuted; muteEffectsBtn.textContent = effectsMuted ? 'Activar Efectos' : 'Silenciar Efectos'; muteEffectsBtn.classList.toggle('muted', effectsMuted); });
+            const downButton = document.querySelector('.touch-controls [data-key="ArrowDown"]');
+            let downPressId = null;
+            let downRepeatTimer;
+            let downRepeated = false;
+
+            function stopDownRepeat() {
+                clearTimeout(downRepeatTimer);
+                downPressId = null;
+            }
+
+            function repeatDown() {
+                if (!timerId) {
+                    stopDownRepeat();
+                    return;
+                }
+                downRepeated = true;
+                moveDown();
+                if (timerId) downRepeatTimer = setTimeout(repeatDown, 75);
+            }
+
+            downButton.addEventListener('pointerdown', event => {
+                if (event.button !== 0 || downPressId !== null) return;
+                downRepeated = false;
+                if (!timerId) return;
+                downPressId = event.pointerId;
+                downButton.setPointerCapture(downPressId);
+                downRepeatTimer = setTimeout(repeatDown, 200);
+            });
+            for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+                downButton.addEventListener(eventName, event => {
+                    if (event.pointerId === downPressId) stopDownRepeat();
+                });
+            }
+            downButton.addEventListener('contextmenu', event => event.preventDefault());
+            window.addEventListener('blur', stopDownRepeat);
+
             document.querySelectorAll('.touch-controls button').forEach(button => {
-                button.addEventListener('click', () => {
+                button.addEventListener('click', event => {
+                    if (button === downButton && downRepeated && event.detail > 0) return;
                     if (timerId) gameControls[button.dataset.key]();
                 });
             });

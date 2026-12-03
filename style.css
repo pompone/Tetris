@@ -229,7 +229,7 @@ h2.title{
   }
   .touch-controls [data-key="ArrowUp"]{grid-area:rotate}
   .touch-controls [data-key="ArrowLeft"]{grid-area:left}
-  .touch-controls [data-key="ArrowDown"]{grid-area:down}
+  .touch-controls [data-key="ArrowDown"]{grid-area:down;touch-action:none}
   .touch-controls [data-key="ArrowRight"]{grid-area:right}
 
   #game-wrapper .touch-controls button{
